@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "978402136944",
+    "project_id": "synviva-mobil",
+    "storage_bucket": "synviva-mobil.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:978402136944:android:13d4eaf2ae4dc04a3cb5b5",
+        "android_client_info": {
+          "package_name": "com.synviva.mobil"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9jwhFRQJSt6CsC9IosHwLRQj1LrTd1zM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
