@@ -6,6 +6,7 @@ import {
 import { COLORS } from '../../../app/constants/colors';
 import { ROLLEN, NACHRICHTEN } from '../../../app/constants/data';
 import PatientDetailScreen from '../../pflege/screens/PatientDetailScreen';
+import { VitalwerteModal } from '../../../shared/modals/VitalwerteModal';
 import firestore from '@react-native-firebase/firestore';
 
 interface DashboardScreenProps {
@@ -50,6 +51,7 @@ export function DashboardScreen({
   handleLeistungQuittieren, handleEinsatzStarten, onRefresh,
 }: DashboardScreenProps) {
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
+  const [showVitalwerte, setShowVitalwerte] = useState(false);
 
   const handleSeedSchema = async () => {
     try {
@@ -57,7 +59,7 @@ export function DashboardScreen({
         patientId: 'NZNjaycHlQ8i8kYFZLNk',
         patientName: 'Hans Weber',
         insulinName: 'Novorapid',
-        arzt: 'Dr. Müller',
+        arzt: 'Dr. M\u00fcller',
         version: '1.0.0',
         aktiv: true,
         status: 'aktiv',
@@ -65,7 +67,7 @@ export function DashboardScreen({
         glukoseziel: { untere_grenze: 80, obere_grenze: 160, zielmittelwert: 120 },
         ampelschwellen: { modus: 'absolut', gelb_untergrenze: 70, gelb_obergrenze: 180, rot_untergrenze: 60, rot_obergrenze: 250 },
         hypoglykaemie_schwellen: { orange: 75, rot: 60, dunkelrot: 40 },
-        metadata: { version: '1.0.0', ersteller: 'Dr. Müller', beschreibung: 'Schema für Hans Weber', ist_fallback: false },
+        metadata: { version: '1.0.0', ersteller: 'Dr. M\u00fcller', beschreibung: 'Schema f\u00fcr Hans Weber', ist_fallback: false },
         governance: { vier_augen_pflicht: true, insulin_schrittgroesse: 0.5 },
         basalinsulin: [{ zeitpunkt: '22:00', einheiten: 10, praeparat: 'Lantus' }],
         bolusinsulin: [
@@ -76,7 +78,7 @@ export function DashboardScreen({
         ],
         erstelltAm: firestore.FieldValue.serverTimestamp(),
       });
-      Alert.alert('✅', 'Insulin-Schema für Hans Weber angelegt!');
+      Alert.alert('\u2705', 'Insulin-Schema f\u00fcr Hans Weber angelegt!');
     } catch (e: any) {
       Alert.alert('Fehler', e.message);
     }
@@ -94,21 +96,21 @@ export function DashboardScreen({
   }
 
   const TOP_NAV = [
-    { id: 'pflege', label: 'Dashboard', icon: '🏠' },
-    { id: 'einsaetze', label: 'Einsätze', icon: '🚗', badge: offeneEinsaetze },
-    { id: 'kommunikation', label: 'Chat', icon: '💬', badge: ungelesene },
-    { id: 'organisation', label: 'Organisation', icon: '📋' },
-    { id: 'system', label: 'Mein Bereich', icon: '👤' },
+    { id: 'pflege', label: 'Dashboard', icon: '\ud83c\udfe5' },
+    { id: 'einsaetze', label: 'Eins\u00e4tze', icon: '\ud83d\ude99', badge: offeneEinsaetze },
+    { id: 'kommunikation', label: 'Chat', icon: '\ud83d\udcac', badge: ungelesene },
+    { id: 'organisation', label: 'Organisation', icon: '\ud83d\udccb' },
+    { id: 'system', label: 'Mein Bereich', icon: '\ud83d\udc64' },
   ].filter(item => ROLLEN[currentUser?.rolle]?.bereiche.includes(item.id));
 
   return (
     <View style={s.container}>
 
-      {/* HEADER — nur SYNVIVA als Logout */}
+      {/* HEADER */}
       <View style={s.headerBereich}>
         <View style={s.headerTop}>
           <TouchableOpacity
-            onPress={() => Alert.alert('Abmelden', 'Möchten Sie sich wirklich abmelden?', [
+            onPress={() => Alert.alert('Abmelden', 'M\u00f6chten Sie sich wirklich abmelden?', [
               { text: 'Abbrechen', style: 'cancel' },
               { text: 'Abmelden', style: 'destructive', onPress: handleLogout },
             ])}
@@ -140,7 +142,7 @@ export function DashboardScreen({
 
       {/* Online Banner */}
       <View style={[s.onlineBanner, { backgroundColor: COLORS.success }]}>
-        <Text style={s.onlineBannerText}>🟢 Online · Firebase · {mitarbeiter.length} MA · {patienten.length} Patienten</Text>
+        <Text style={s.onlineBannerText}>\ud83d\udfe2 Online \u00b7 Firebase \u00b7 {mitarbeiter.length} MA \u00b7 {patienten.length} Patienten</Text>
       </View>
 
       {/* Content */}
@@ -151,9 +153,9 @@ export function DashboardScreen({
             <>
               <View style={s.subTabBar}>
                 {[
-                  { id: 'dashboard', label: 'Dashboard', icon: '🏠' },
-                  { id: 'dienstplan', label: 'Dienstplan', icon: '📅' },
-                  { id: 'leistungen', label: 'Leistungen', icon: '📋' },
+                  { id: 'dashboard', label: 'Dashboard', icon: '\ud83c\udfe5' },
+                  { id: 'dienstplan', label: 'Dienstplan', icon: '\ud83d\udcc5' },
+                  { id: 'leistungen', label: 'Leistungen', icon: '\ud83d\udccb' },
                 ].map(tab => (
                   <TouchableOpacity key={tab.id} style={[s.subTab, aktiveTab === tab.id && s.subTabAktiv]}
                     onPress={() => setAktiveTab(tab.id)}>
@@ -174,17 +176,17 @@ export function DashboardScreen({
                           </View>
                       }
                       <View style={{ flex: 1 }}>
-                        <Text style={s.dashGreeting}>Guten Tag, {currentUser?.name?.split(' ')[0]}! 👋</Text>
+                        <Text style={s.dashGreeting}>Guten Tag, {currentUser?.name?.split(' ')[0]}! \ud83d\udc4b</Text>
                         <Text style={s.dashSub}>{ROLLEN[currentUser?.rolle]?.label}</Text>
                       </View>
                       <TouchableOpacity onPress={() => setShowKI(true)} style={s.kiBtn}>
-                        <Text style={{ fontSize: 18 }}>✨</Text>
+                        <Text style={{ fontSize: 18 }}>\u2764\ufe0f</Text>
                       </TouchableOpacity>
                     </View>
                     <View style={s.dashStats}>
                       <TouchableOpacity style={s.dashStat} onPress={() => setAktiverBereich('einsaetze')}>
                         <Text style={s.dashStatZahl}>{offeneEinsaetze}</Text>
-                        <Text style={s.dashStatLabel}>Einsätze</Text>
+                        <Text style={s.dashStatLabel}>Eins\u00e4tze</Text>
                       </TouchableOpacity>
                       <View style={s.dashDivider} />
                       <TouchableOpacity style={s.dashStat} onPress={() => setShowLeistung(true)}>
@@ -201,28 +203,28 @@ export function DashboardScreen({
 
                   {warnungen.length > 0 && (
                     <TouchableOpacity style={s.warnBlock} onPress={() => setShowKI(true)}>
-                      <Text style={s.warnBlockTitel}>🔴 KI-Warnungen</Text>
+                      <Text style={s.warnBlockTitel}>\ud83d\udd25 KI-Warnungen</Text>
                       {warnungen.map((w, i) => (
                         <View key={i} style={s.warnZeile}>
-                          <Text style={{ fontSize: 14, color: COLORS.black }}>⚠️ <Text style={{ fontWeight: 'bold' }}>{w.patient}:</Text> {w.warnung}</Text>
+                          <Text style={{ fontSize: 14, color: COLORS.black }}>\u26a0\ufe0f <Text style={{ fontWeight: 'bold' }}>{w.patient}:</Text> {w.warnung}</Text>
                         </View>
                       ))}
                     </TouchableOpacity>
                   )}
 
-                  <Text style={s.sektionTitel}>👥 Meine Patienten</Text>
+                  <Text style={s.sektionTitel}>\ud83d\udc65 Meine Patienten</Text>
                   {patienten.map((p, i) => (
                     <TouchableOpacity key={i} style={[s.patientKarte, (p.warnungen || []).length > 0 && { borderLeftWidth: 4, borderLeftColor: COLORS.warning }]}
                       onPress={() => setSelectedPatient(p)}>
                       <Image source={{ uri: p.foto }} style={s.patientFoto} />
                       <View style={{ flex: 1 }}>
                         <Text style={s.patientName}>{p.name}</Text>
-                        <Text style={s.patientSub}>PG {p.pflegegrad} · {p.kk}</Text>
-                        {p.naechsterEinsatz && <Text style={[s.patientSub, { color: COLORS.primary, fontWeight: '500' }]}>⏰ {p.naechsterEinsatz} Uhr</Text>}
+                        <Text style={s.patientSub}>PG {p.pflegegrad} \u00b7 {p.kk}</Text>
+                        {p.naechsterEinsatz && <Text style={[s.patientSub, { color: COLORS.primary, fontWeight: '500' }]}>\u23f0 {p.naechsterEinsatz} Uhr</Text>}
                       </View>
                       <View style={{ alignItems: 'center', gap: 4 }}>
                         <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: p.status === 'aktiv' ? COLORS.success : COLORS.grayDark }} />
-                        <Text style={{ color: '#bbb', fontSize: 18 }}>›</Text>
+                        <Text style={{ color: '#bbb', fontSize: 18 }}>\u276f</Text>
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -232,10 +234,10 @@ export function DashboardScreen({
               {aktiveTab === 'dienstplan' && (
                 <>
                   <View style={[s.hinweis, { backgroundColor: COLORS.primaryLight }]}>
-                    <Text style={s.hinweisText}>📅 Dein persönlicher Dienstplan</Text>
+                    <Text style={s.hinweisText}>\ud83d\udcc5 Dein pers\u00f6nlicher Dienstplan</Text>
                   </View>
                   {meinDienstplan.length === 0
-                    ? <View style={s.card}><Text style={{ color: COLORS.grayDark, textAlign: 'center' }}>Kein Dienstplan verfügbar</Text></View>
+                    ? <View style={s.card}><Text style={{ color: COLORS.grayDark, textAlign: 'center' }}>Kein Dienstplan verf\u00fcgbar</Text></View>
                     : meinDienstplan.map((d, i) => (
                       <View key={i} style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
                         <View style={{ backgroundColor: COLORS.primary, padding: 12, borderRadius: 12, alignItems: 'center', minWidth: 60 }}>
@@ -244,7 +246,7 @@ export function DashboardScreen({
                         </View>
                         <View style={{ flex: 1 }}>
                           <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#222' }}>{d.dienst}</Text>
-                          <Text style={{ fontSize: 13, color: '#666', marginTop: 2 }}>{d.von} — {d.bis} Uhr</Text>
+                          <Text style={{ fontSize: 13, color: '#666', marginTop: 2 }}>{d.von} \u2013 {d.bis} Uhr</Text>
                         </View>
                       </View>
                     ))
@@ -255,7 +257,7 @@ export function DashboardScreen({
               {aktiveTab === 'leistungen' && (
                 <>
                   <View style={[s.hinweis, { backgroundColor: COLORS.successLight }]}>
-                    <Text style={[s.hinweisText, { color: COLORS.success }]}>📋 {leistungen.filter((l: any) => l.status === 'erledigt').length} von {leistungen.length} erbracht</Text>
+                    <Text style={[s.hinweisText, { color: COLORS.success }]}>\ud83d\udccb {leistungen.filter((l: any) => l.status === 'erledigt').length} von {leistungen.length} erbracht</Text>
                   </View>
                   {leistungen.map((l: any, i: number) => (
                     <View key={i} style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 }]}>
@@ -268,7 +270,7 @@ export function DashboardScreen({
                       </View>
                       {l.status === 'erledigt'
                         ? <View style={{ backgroundColor: COLORS.successLight, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10 }}>
-                            <Text style={{ color: COLORS.success, fontWeight: 'bold', fontSize: 12 }}>✅ Erbracht</Text>
+                            <Text style={{ color: COLORS.success, fontWeight: 'bold', fontSize: 12 }}>\u2705 Erbracht</Text>
                           </View>
                         : <TouchableOpacity style={{ backgroundColor: COLORS.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10 }}
                             onPress={() => handleLeistungQuittieren(l.id)}>
@@ -285,7 +287,7 @@ export function DashboardScreen({
           {aktiverBereich === 'einsaetze' && (
             <>
               <View style={[s.hinweis, { backgroundColor: COLORS.primaryLight }]}>
-                <Text style={s.hinweisText}>🚗 Heute: {einsaetze.length} Einsätze · {offeneEinsaetze} offen</Text>
+                <Text style={s.hinweisText}>\ud83d\ude99 Heute: {einsaetze.length} Eins\u00e4tze \u00b7 {offeneEinsaetze} offen</Text>
               </View>
               {einsaetze.map((e, i) => (
                 <View key={i} style={[s.einsatzKarte, { borderLeftColor: e.status === 'erledigt' ? COLORS.success : COLORS.primary }]}>
@@ -298,7 +300,7 @@ export function DashboardScreen({
                     <Text style={s.einsatzAdresse}>{e.adresse}</Text>
                   </View>
                   {e.status === 'erledigt'
-                    ? <Text style={{ fontSize: 28, color: COLORS.success }}>✅</Text>
+                    ? <Text style={{ fontSize: 28, color: COLORS.success }}>\u2705</Text>
                     : <TouchableOpacity style={s.startBtn} onPress={() => handleEinsatzStarten(e.id)}>
                         <Text style={s.startBtnText}>Start</Text>
                       </TouchableOpacity>
@@ -312,12 +314,12 @@ export function DashboardScreen({
             <>
               <TouchableOpacity style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]} onPress={() => setShowKI(true)}>
                 <View style={[s.orgIcon, { backgroundColor: COLORS.purple }]}>
-                  <Text style={{ fontSize: 24 }}>🤖</Text>
+                  <Text style={{ fontSize: 24 }}>\ud83e\udd16</Text>
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.cardTitel}>KI-Assistent</Text>
                 </View>
-                <Text style={{ color: '#bbb', fontSize: 18 }}>›</Text>
+                <Text style={{ color: '#bbb', fontSize: 18 }}>\u276f</Text>
               </TouchableOpacity>
               {NACHRICHTEN.map((n, i) => (
                 <TouchableOpacity key={i} style={[s.nachrichtKarte, n.ungelesen && { borderLeftWidth: 4, borderLeftColor: COLORS.primary }]}
@@ -337,34 +339,33 @@ export function DashboardScreen({
 
           {aktiverBereich === 'organisation' && (
             <>
-              {/* Schnellzugriff */}
               <View style={{ flexDirection: 'row', gap: 8, margin: 12, marginBottom: 8 }}>
                 <TouchableOpacity onPress={() => setShowLeistung(true)} style={[s.schnellBtn, { backgroundColor: COLORS.primary }]}>
-                  <Text style={{ fontSize: 16 }}>📋</Text>
+                  <Text style={{ fontSize: 16 }}>\ud83d\udccb</Text>
                   <Text style={{ color: COLORS.white, fontSize: 11, fontWeight: 'bold' }}>{offeneLeistungen} Leistungen</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => setShowKI(true)} style={[s.schnellBtn, { backgroundColor: COLORS.purple }]}>
-                  <Text style={{ fontSize: 16 }}>✨</Text>
+                  <Text style={{ fontSize: 16 }}>\u2764\ufe0f</Text>
                   <Text style={{ color: COLORS.white, fontSize: 11, fontWeight: 'bold' }}>KI-Assistent</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => setShowSOS(true)} style={[s.schnellBtn, { backgroundColor: COLORS.danger }]}>
-                  <Text style={{ fontSize: 16 }}>🚨</Text>
+                  <Text style={{ fontSize: 16 }}>\ud83d\udea8</Text>
                   <Text style={{ color: COLORS.white, fontSize: 11, fontWeight: 'bold' }}>SOS</Text>
                 </TouchableOpacity>
               </View>
 
               {[
-                { titel: '📅 Dienstplan', farbe: COLORS.primary, aktion: () => { setAktiverBereich('pflege'); setAktiveTab('dienstplan'); } },
-                { titel: '👥 Mitarbeiter', farbe: COLORS.purple, aktion: () => Alert.alert('👥 Mitarbeiter') },
-                { titel: '📊 Berichte', farbe: COLORS.success, aktion: () => Alert.alert('📊 Berichte') },
-                { titel: '📋 Leistungsnachweise', farbe: COLORS.primary, aktion: () => setShowLeistung(true) },
+                { titel: '\ud83d\udcc5 Dienstplan', farbe: COLORS.primary, aktion: () => { setAktiverBereich('pflege'); setAktiveTab('dienstplan'); } },
+                { titel: '\ud83d\udc65 Mitarbeiter', farbe: COLORS.purple, aktion: () => Alert.alert('\ud83d\udc65 Mitarbeiter') },
+                { titel: '\ud83d\udcc8 Berichte', farbe: COLORS.success, aktion: () => Alert.alert('\ud83d\udcc8 Berichte') },
+                { titel: '\ud83d\udccb Leistungsnachweise', farbe: COLORS.primary, aktion: () => setShowLeistung(true) },
               ].map((item, i) => (
                 <TouchableOpacity key={i} style={s.orgKarte} onPress={item.aktion}>
                   <View style={[s.orgIcon, { backgroundColor: item.farbe + '20' }]}>
                     <Text style={{ fontSize: 28 }}>{item.titel.split(' ')[0]}</Text>
                   </View>
                   <Text style={s.orgTitel}>{item.titel}</Text>
-                  <Text style={{ color: '#bbb', fontSize: 18 }}>›</Text>
+                  <Text style={{ color: '#bbb', fontSize: 18 }}>\u276f</Text>
                 </TouchableOpacity>
               ))}
             </>
@@ -386,7 +387,7 @@ export function DashboardScreen({
                 {[
                   { label: 'E-Mail', wert: currentUser?.email },
                   { label: 'Rolle', wert: ROLLEN[currentUser?.rolle]?.label },
-                  { label: 'Kürzel', wert: currentUser?.kuerzel },
+                  { label: 'K\u00fcrzel', wert: currentUser?.kuerzel },
                 ].map((r, i) => (
                   <View key={i} style={s.datenZeile}>
                     <Text style={s.datenLabel}>{r.label}:</Text>
@@ -394,7 +395,7 @@ export function DashboardScreen({
                   </View>
                 ))}
                 <View style={[s.card, { marginTop: 12 }]}>
-                  <Text style={s.cardTitel}>⚙️ Einstellungen</Text>
+                  <Text style={s.cardTitel}>\u2699\ufe0f Einstellungen</Text>
                   {[
                     { label: 'Push: Nachrichten', state: pushSettings.nachrichten, setter: (v: boolean) => setPushSettings((p: any) => ({ ...p, nachrichten: v })) },
                     { label: 'Push: Vitalwerte', state: pushSettings.vitalwerte, setter: (v: boolean) => setPushSettings((p: any) => ({ ...p, vitalwerte: v })) },
@@ -410,16 +411,16 @@ export function DashboardScreen({
                   <TouchableOpacity
                     style={[s.btn, { backgroundColor: COLORS.primary, marginTop: 12 }]}
                     onPress={handleSeedSchema}>
-                    <Text style={s.btnText}>💉 Test-Schema Hans Weber</Text>
+                    <Text style={s.btnText}>\ud83e\ude78 Test-Schema Hans Weber</Text>
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity
                   style={[s.btn, { backgroundColor: COLORS.warning, marginTop: 12 }]}
-                  onPress={() => Alert.alert('Abmelden', 'Möchten Sie sich wirklich abmelden?', [
+                  onPress={() => Alert.alert('Abmelden', 'M\u00f6chten Sie sich wirklich abmelden?', [
                     { text: 'Abbrechen', style: 'cancel' },
                     { text: 'Abmelden', style: 'destructive', onPress: handleLogout },
                   ])}>
-                  <Text style={s.btnText}>🚪 Abmelden</Text>
+                  <Text style={s.btnText}>\ud83d\udeaa Abmelden</Text>
                 </TouchableOpacity>
               </View>
             </>
@@ -427,22 +428,21 @@ export function DashboardScreen({
         </ScrollView>
       </View>
 
-      {/* FAB */}
+      {/* FAB Menu */}
       {showFAB && (
         <View style={s.fabMenu}>
           {[
-            { icon: '💉', label: 'Vitalwerte', farbe: COLORS.danger },
-            { icon: '💧', label: 'Blutzucker', farbe: COLORS.warning },
-            { icon: '🩹', label: 'Wunde', farbe: COLORS.warning },
-            { icon: '📝', label: 'Notiz', farbe: COLORS.success },
-            { icon: '💊', label: 'Medikament', farbe: COLORS.primary },
-            { icon: '📋', label: 'Leistung', farbe: COLORS.purple },
+            { icon: '\ud83d\udc8a', label: 'Medikamente', farbe: COLORS.primary },
+            { icon: '\u2764\ufe0f', label: 'Vitalwerte', farbe: COLORS.danger },
+            { icon: '\ud83d\udc89', label: 'Blutzucker', farbe: COLORS.warning },
+            { icon: '\ud83d\udccb', label: 'Leistung', farbe: COLORS.purple },
           ].map((item, i) => (
             <TouchableOpacity key={i} style={[s.fabMenuItem, { backgroundColor: item.farbe }]}
               onPress={() => {
                 setShowFAB(false);
                 if (item.label === 'Leistung') setShowLeistung(true);
-                else Alert.alert('➕ ' + item.label);
+                else if (item.label === 'Vitalwerte') setShowVitalwerte(true);
+                else Alert.alert(item.label);
               }}>
               <Text style={{ fontSize: 18 }}>{item.icon}</Text>
               <Text style={s.fabMenuText}>{item.label}</Text>
@@ -451,8 +451,17 @@ export function DashboardScreen({
         </View>
       )}
 
+      <VitalwerteModal
+        sichtbar={showVitalwerte}
+        onSchliessen={() => setShowVitalwerte(false)}
+        onGespeichert={() => {}}
+        patientId={selectedPatient?.id || ''}
+        patientName={selectedPatient?.name || ''}
+        mitarbeiterEmail={currentUser?.email || ''}
+      />
+
       <TouchableOpacity style={s.fab} onPress={() => setShowFAB(!showFAB)}>
-        <Text style={{ fontSize: 22, color: COLORS.white }}>{showFAB ? '✕' : '+'}</Text>
+        <Text style={{ fontSize: 22, color: COLORS.white }}>{showFAB ? '\u2716' : '+'}</Text>
       </TouchableOpacity>
     </View>
   );
