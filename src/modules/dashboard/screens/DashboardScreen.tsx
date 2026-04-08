@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView,
-  Image, Alert, Switch, RefreshControl, StyleSheet, Platform,
+  Image, Alert, Switch, RefreshControl, StyleSheet, Platform, Modal,
 } from 'react-native';
 import { COLORS } from '../../../app/constants/colors';
 import { ROLLEN, NACHRICHTEN } from '../../../app/constants/data';
 import PatientDetailScreen from '../../pflege/screens/PatientDetailScreen';
 import { VitalwerteModal } from '../../../shared/modals/VitalwerteModal';
+
+import { QrScannerScreen } from '../../qr/screens/QrScannerScreen';
 import firestore from '@react-native-firebase/firestore';
 
 interface DashboardScreenProps {
@@ -52,6 +54,9 @@ export function DashboardScreen({
 }: DashboardScreenProps) {
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
   const [showVitalwerte, setShowVitalwerte] = useState(false);
+  
+  const [showMedikamente, setShowMedikamente] = useState(false);
+  const [showQR, setShowQR] = useState(false);
 
   const handleSeedSchema = async () => {
     try {
@@ -432,19 +437,22 @@ export function DashboardScreen({
       {showFAB && (
         <View style={s.fabMenu}>
           {[
-            { icon: '\ud83d\udc8a', label: 'Medikamente', farbe: COLORS.primary },
-            { icon: '\u2764\ufe0f', label: 'Vitalwerte', farbe: COLORS.danger },
-            { icon: '\ud83d\udc89', label: 'Blutzucker', farbe: COLORS.warning },
-            { icon: '\ud83d\udccb', label: 'Leistung', farbe: COLORS.purple },
+            { icon: 'QR', label: 'QR-Scan', farbe: COLORS.primary },
+            { icon: 'Medikamente', label: 'Medikamente', farbe: COLORS.primary },
+            { icon: 'Vitalwerte', label: 'Vitalwerte', farbe: COLORS.danger },
+            { icon: 'BZ', label: 'Blutzucker', farbe: COLORS.warning },
+            { icon: 'Leistung', label: 'Leistung', farbe: COLORS.purple },
           ].map((item, i) => (
             <TouchableOpacity key={i} style={[s.fabMenuItem, { backgroundColor: item.farbe }]}
               onPress={() => {
                 setShowFAB(false);
                 if (item.label === 'Leistung') setShowLeistung(true);
                 else if (item.label === 'Vitalwerte') setShowVitalwerte(true);
-                else Alert.alert(item.label);
+                else if (item.label === 'Blutzucker') Alert.alert('Blutzucker', 'Bitte Patient oeffnen fuer BZ-Erfassung.');
+                else if (item.label === 'Medikamente') setShowMedikamente(true);
+                else if (item.label === 'QR-Scan') setShowQR(true);
               }}>
-              <Text style={{ fontSize: 18 }}>{item.icon}</Text>
+              
               <Text style={s.fabMenuText}>{item.label}</Text>
             </TouchableOpacity>
           ))}
@@ -459,6 +467,53 @@ export function DashboardScreen({
         patientName={selectedPatient?.name || ''}
         mitarbeiterEmail={currentUser?.email || ''}
       />
+
+      
+
+      <Modal visible={showMedikamente} animationType="slide" transparent>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
+          <View style={{ backgroundColor: COLORS.white, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: '80%' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: COLORS.black }}>Medikamente</Text>
+              <TouchableOpacity onPress={() => setShowMedikamente(false)}>
+                <Text style={{ fontSize: 18, color: COLORS.grayDark, fontWeight: 'bold' }}>X</Text>
+              </TouchableOpacity>
+            </View>
+            {selectedPatient ? (
+              <ScrollView>
+                <Text style={{ fontSize: 13, color: COLORS.grayDark, marginBottom: 12 }}>Patient: {selectedPatient.name}</Text>
+                {(selectedPatient.medikamente || []).length === 0 ? (
+                  <View style={{ padding: 24, alignItems: 'center', backgroundColor: '#f8f9fa', borderRadius: 12 }}>
+                    <Text style={{ color: '#aaa', fontSize: 14 }}>Keine Medikamente hinterlegt</Text>
+                  </View>
+                ) : (
+                  (selectedPatient.medikamente || []).map((m: any, i: number) => (
+                    <View key={i} style={{ backgroundColor: '#f8f9fa', borderRadius: 12, padding: 14, marginBottom: 8, borderLeftWidth: 4, borderLeftColor: COLORS.primary }}>
+                      <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#222' }}>{m.name}</Text>
+                      <Text style={{ fontSize: 13, color: '#666', marginTop: 4 }}>{m.dosierung} {m.einheit} — {m.zeitpunkt}</Text>
+                      {m.hinweis ? <Text style={{ fontSize: 12, color: COLORS.warning, marginTop: 4 }}>{m.hinweis}</Text> : null}
+                    </View>
+                  ))
+                )}
+              </ScrollView>
+            ) : (
+              <View style={{ padding: 24, alignItems: 'center', backgroundColor: '#f8f9fa', borderRadius: 12 }}>
+                <Text style={{ color: '#aaa', fontSize: 14 }}>Bitte zuerst einen Patienten oeffnen</Text>
+                <Text style={{ color: '#bbb', fontSize: 12, marginTop: 4 }}>Patient antippen, dann Medikamente aufrufen</Text>
+              </View>
+            )}
+          </View>
+        </View>
+      </Modal>
+
+      {showQR && (
+        <Modal visible={showQR} animationType="slide">
+          <QrScannerScreen
+            currentUser={currentUser}
+            onClose={() => setShowQR(false)}
+          />
+        </Modal>
+      )}
 
       <TouchableOpacity style={s.fab} onPress={() => setShowFAB(!showFAB)}>
         <Text style={{ fontSize: 22, color: COLORS.white }}>{showFAB ? '\u2716' : '+'}</Text>
