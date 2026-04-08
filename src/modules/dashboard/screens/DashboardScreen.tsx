@@ -455,7 +455,7 @@ export function DashboardScreen({
                 else if (item.label === 'Medikamente') setShowMedikamente(true);
                 else if (item.label === 'QR-Scan') setShowQR(true);
               }}>
-              <Text style={{ fontSize: 18 }}>{item.icon}</Text>
+              
               <Text style={s.fabMenuText}>{item.label}</Text>
             </TouchableOpacity>
           ))}
