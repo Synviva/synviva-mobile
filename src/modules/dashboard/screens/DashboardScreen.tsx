@@ -9,6 +9,7 @@ import PatientDetailScreen from '../../pflege/screens/PatientDetailScreen';
 import { VitalwerteModal } from '../../../shared/modals/VitalwerteModal';
 
 import { QrScannerScreen } from '../../qr/screens/QrScannerScreen';
+import { QrGeneratorModal } from '../../qr/modals/QrGeneratorModal';
 import firestore from '@react-native-firebase/firestore';
 
 interface DashboardScreenProps {
@@ -54,9 +55,10 @@ export function DashboardScreen({
 }: DashboardScreenProps) {
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
   const [showVitalwerte, setShowVitalwerte] = useState(false);
-  
+  const [showBZ, setShowBZ] = useState(false);
   const [showMedikamente, setShowMedikamente] = useState(false);
   const [showQR, setShowQR] = useState(false);
+  const [showQrGenerator, setShowQrGenerator] = useState(false);
 
   const handleSeedSchema = async () => {
     try {
@@ -360,10 +362,11 @@ export function DashboardScreen({
               </View>
 
               {[
-                { titel: '\ud83d\udcc5 Dienstplan', farbe: COLORS.primary, aktion: () => { setAktiverBereich('pflege'); setAktiveTab('dienstplan'); } },
-                { titel: '\ud83d\udc65 Mitarbeiter', farbe: COLORS.purple, aktion: () => Alert.alert('\ud83d\udc65 Mitarbeiter') },
-                { titel: '\ud83d\udcc8 Berichte', farbe: COLORS.success, aktion: () => Alert.alert('\ud83d\udcc8 Berichte') },
-                { titel: '\ud83d\udccb Leistungsnachweise', farbe: COLORS.primary, aktion: () => setShowLeistung(true) },
+                { titel: 'Dienstplan', farbe: COLORS.primary, aktion: () => { setAktiverBereich('pflege'); setAktiveTab('dienstplan'); } },
+                { titel: 'Mitarbeiter', farbe: COLORS.purple, aktion: () => Alert.alert('Mitarbeiter') },
+                { titel: 'Berichte', farbe: COLORS.success, aktion: () => Alert.alert('Berichte') },
+                { titel: 'Leistungsnachweise', farbe: COLORS.primary, aktion: () => setShowLeistung(true) },
+                ...(istAdmin ? [{ titel: 'QR-Codes', farbe: COLORS.primary, aktion: () => setShowQrGenerator(true) }] : []),
               ].map((item, i) => (
                 <TouchableOpacity key={i} style={s.orgKarte} onPress={item.aktion}>
                   <View style={[s.orgIcon, { backgroundColor: item.farbe + '20' }]}>
@@ -448,11 +451,11 @@ export function DashboardScreen({
                 setShowFAB(false);
                 if (item.label === 'Leistung') setShowLeistung(true);
                 else if (item.label === 'Vitalwerte') setShowVitalwerte(true);
-                else if (item.label === 'Blutzucker') Alert.alert('Blutzucker', 'Bitte Patient oeffnen fuer BZ-Erfassung.');
+                else if (item.label === 'Blutzucker') setShowBZ(true);
                 else if (item.label === 'Medikamente') setShowMedikamente(true);
                 else if (item.label === 'QR-Scan') setShowQR(true);
               }}>
-              
+              <Text style={{ fontSize: 18 }}>{item.icon}</Text>
               <Text style={s.fabMenuText}>{item.label}</Text>
             </TouchableOpacity>
           ))}
@@ -505,6 +508,14 @@ export function DashboardScreen({
           </View>
         </View>
       </Modal>
+
+      <QrGeneratorModal
+        sichtbar={showQrGenerator}
+        onSchliessen={() => setShowQrGenerator(false)}
+        patienten={patienten}
+        istAdmin={istAdmin}
+        currentUser={currentUser}
+      />
 
       {showQR && (
         <Modal visible={showQR} animationType="slide">

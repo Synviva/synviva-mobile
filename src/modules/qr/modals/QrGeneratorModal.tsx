@@ -4,7 +4,7 @@ import {
   StyleSheet, ActivityIndicator, Alert, ScrollView,
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
-import { COLORS } from '../../app/constants/colors';
+import { COLORS } from '../../../app/constants/colors';
 
 interface QrGeneratorModalProps {
   sichtbar: boolean;
